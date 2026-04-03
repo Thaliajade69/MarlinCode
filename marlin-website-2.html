@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marlin Code</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #3eb389;
+    --accent-glow: rgba(62,179,137,0.15);
+    --bg: #090b0d;
+    --bg2: #0c0e12;
+    --bg3: #111418;
+    --text: #e2e8f0;
+    --muted: #77879d;
+    --dark-muted: #3a4355;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  a { color: var(--accent); text-decoration: none; }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 64px;
+    border-bottom: 1px solid var(--dark-muted);
+    position: sticky;
+    top: 0;
+    background: rgba(9,11,13,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    align-items: center;
+  }
+  .nav-links a {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    transition: color 0.2s ease;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a.active { color: var(--accent); }
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+  }
+  .logo img { height: 40px; width: auto; display: block; }
+  .footer-logo img { height: 32px; width: auto; display: block; }
+  .nav-cta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 9px 18px;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .nav-cta:hover {
+    background: var(--accent);
+    color: var(--bg);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .hero {
+    padding: 110px 64px 90px;
+    max-width: 960px;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(62,179,137,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 36px;
+    min-height: 1.4em;
+  }
+  .hero-cursor {
+    display: inline-block;
+    color: var(--accent);
+    animation: blink 1s step-end infinite;
+    margin-left: 1px;
+  }
+  .hero h1 {
+    font-size: clamp(52px, 7vw, 80px);
+    font-weight: 700;
+    line-height: 1.05;
+    margin-bottom: 32px;
+    letter-spacing: -0.03em;
+  }
+  .hero h1 .accent { color: var(--accent); position: relative; }
+  .hero-sub {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 520px;
+    margin-bottom: 48px;
+    line-height: 1.8;
+  }
+  .hero-actions { display: flex; align-items: center; gap: 32px; }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    padding: 13px 28px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    border: none;
+    transition: box-shadow 0.2s, opacity 0.2s;
+  }
+  .btn-primary:hover {
+    opacity: 0.9;
+    box-shadow: 0 0 28px rgba(62,179,137,0.35);
+  }
+  .scroll-hint { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  section { padding: 88px 64px; border-top: 1px solid var(--dark-muted); }
+  .section-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  h2 {
+    font-size: clamp(26px, 3.5vw, 34px);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 24px;
+    max-width: 640px;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .body-text {
+    font-size: 15px;
+    color: var(--text);
+    max-width: 640px;
+    line-height: 1.85;
+    margin-bottom: 16px;
+  }
+
+  .problem-list { margin-top: 44px; display: flex; flex-direction: column; gap: 0; max-width: 640px; }
+  .problem-item {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--dark-muted);
+    transition: padding-left 0.3s ease, border-color 0.3s ease;
+  }
+  .problem-item:last-child { border-bottom: none; }
+  .problem-item:hover {
+    padding-left: 12px;
+    border-color: var(--accent);
+  }
+  .problem-item:hover .problem-num {
+    transform: scale(1.3);
+    color: var(--accent);
+    text-shadow: 0 0 12px rgba(62,179,137,0.6);
+  }
+  .problem-item:hover .problem-text { color: var(--text); }
+  .problem-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    padding-top: 3px;
+    min-width: 24px;
+    transition: transform 0.3s ease, text-shadow 0.3s ease;
+  }
+  .problem-text { font-size: 15px; color: var(--muted); line-height: 1.75; transition: color 0.3s ease; }
+
+  .foundation-line {
+    font-size: 15px;
+    color: var(--text);
+    font-style: italic;
+    max-width: 640px;
+    margin-top: 24px;
+    padding-left: 20px;
+    border-left: 2px solid var(--accent);
+  }
+
+  .work-callout {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 720px;
+    line-height: 1.9;
+    border-left: 2px solid var(--accent);
+    padding-left: 20px;
+    margin-top: 24px;
+    font-style: italic;
+  }
+
+  .timeframes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; margin-top: 52px; }
+  .tf-card {
+    background: var(--bg2);
+    padding: 40px;
+    transition: background 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .tf-card:hover {
+    background: var(--bg3);
+    box-shadow: inset 0 0 0 1px var(--dark-muted);
+  }
+  .tf-tag { font-family: var(--mono); font-size: 10px; color: var(--accent); margin-bottom: 14px; letter-spacing: 0.1em; }
+  .tf-number { font-size: 38px; font-weight: 700; color: var(--text); margin-bottom: 14px; letter-spacing: -0.02em; line-height: 1; }
+  .tf-desc { font-size: 14px; color: var(--muted); line-height: 1.75; }
+
+  .process-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; margin-top: 44px; }
+  .process-item {
+    background: var(--bg2);
+    padding: 36px;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .process-item:hover {
+    background: var(--bg3);
+    box-shadow: inset 0 0 0 1px var(--dark-muted);
+  }
+  .process-num { font-family: var(--mono); font-size: 10px; color: var(--accent); margin-bottom: 12px; }
+  .process-title { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+  .process-desc { font-size: 14px; color: var(--muted); line-height: 1.75; }
+
+  .cta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+  .cta-tag { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-bottom: 16px; letter-spacing: 0.1em; }
+  .cta-title { font-size: 34px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.02em; }
+  .cta-sub { font-size: 14px; color: var(--muted); margin-bottom: 32px; line-height: 1.7; }
+
+  .terminal {
+    background: var(--bg2);
+    border: 1px solid var(--dark-muted);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .terminal-bar {
+    background: var(--bg3);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--dark-muted);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+  .terminal-title { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: 8px; }
+  .terminal-body { padding: 24px 28px; font-family: var(--mono); font-size: 13px; line-height: 2; min-height: 240px; }
+  .t-line { display: flex; gap: 8px; opacity: 0; transition: opacity 0.3s; }
+  .t-line.show { opacity: 1; }
+  .t-prompt { color: var(--accent); }
+  .t-cmd { color: var(--text); }
+  .t-arrow { color: var(--dark-muted); }
+  .t-success { color: var(--accent); }
+  .t-gap { margin-top: 12px; }
+  .cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: var(--accent);
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  footer {
+    padding: 36px 64px;
+    border-top: 1px solid var(--dark-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-logo { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  .footer-copy { font-size: 12px; color: var(--dark-muted); }
+  .footer-li { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 8px; font-family: var(--mono); }
+
+  * { cursor: none; }
+  .cursor-dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s ease, height 0.2s ease;
+  }
+  .cursor-ring {
+    width: 28px; height: 28px;
+    border: 1.5px solid rgba(62,179,137,0.6);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  }
+  .cursor-dot.hover { width: 10px; height: 10px; }
+  .cursor-ring.hover {
+    width: 44px; height: 44px;
+    border-color: rgba(62,179,137,0.9);
+    background: rgba(62,179,137,0.07);
+  }
+  @media (hover: none) {
+    * { cursor: auto; }
+    .cursor-dot, .cursor-ring { display: none; }
+  }
+
+  @media (max-width: 768px) {
+    nav, .hero, section, footer { padding-left: 24px; padding-right: 24px; }
+    .timeframes, .process-grid, .cta-grid { grid-template-columns: 1fr; }
+    .hero { padding-top: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <div class="logo"><img src="https://upload.sketchfab.com/models/placeholder" alt="Marlin Code" onerror="this.parentElement.innerHTML='marlin<span style=\'color:var(--accent)\'>_</span>code'" /></div>
+  <a class="nav-cta" href="#">BOOK A DEMO →</a>
+</nav>
+
+<section class="hero" style="border-top:none;">
+  <p class="hero-tag" id="heroTag"><span id="heroTagText"></span><span class="hero-cursor">|</span></p>
+  <h1 class="reveal reveal-delay-1" id="heroH1" style="opacity:0">Code that<br>actually <span class="accent">gets</span><br>your project.</h1>
+  <p class="hero-sub reveal reveal-delay-2" id="heroSub" style="opacity:0">With Marlin, we soar through codebases to enable applications for agentic development with speed and precision — and with style.</p>
+  <div class="hero-actions reveal reveal-delay-3" id="heroActions" style="opacity:0">
+    <button class="btn-primary">Book a Demo</button>
+    <span class="scroll-hint">See how it works ↓</span>
+  </div>
+</section>
+
+<section id="how-it-works">
+  <p class="section-tag reveal">// THE PROBLEM</p>
+  <h2 class="reveal reveal-delay-1">Generic code doesn't belong in your codebase.</h2>
+  <p class="body-text reveal reveal-delay-2">Most tools hand you a solution. It compiles. It looks fine. But then you read it — and it's clearly written for a generic project that isn't yours. You spend hours reshaping output that should have been ready to merge.</p>
+  <div class="problem-list">
+    <div class="problem-item reveal reveal-delay-1">
+      <span class="problem-num">01</span>
+      <span class="problem-text">Ignores your existing architecture, forcing you to adapt output rather than adopt it.</span>
+    </div>
+    <div class="problem-item reveal reveal-delay-2">
+      <span class="problem-num">02</span>
+      <span class="problem-text">Misses your naming conventions, file structure, and in-house utility functions.</span>
+    </div>
+    <div class="problem-item reveal reveal-delay-3">
+      <span class="problem-num">03</span>
+      <span class="problem-text">Requires hours of rework before the code is actually mergeable into your repo.</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="section-tag reveal">// THE MARLIN DIFFERENCE</p>
+  <h2 class="reveal reveal-delay-1">Every suggestion is shaped by your context.</h2>
+  <p class="body-text reveal reveal-delay-2">Marlin Code ingests your entire project — your patterns, your conventions, your constraints — before it writes a single line. The output isn't generic. It's yours.</p>
+  <p class="body-text reveal reveal-delay-3">That means less rewriting, faster code reviews, and outputs that actually belong in the commit history. Marlin isn't a code generator you prompt — it's a collaborator who actually reads the whole codebase.</p>
+  <p class="foundation-line reveal reveal-delay-4">Context isn't a feature. It's the foundation.</p>
+</section>
+
+<section id="results">
+  <p class="section-tag reveal">// MARLIN IN ACTION</p>
+  <h2 class="reveal reveal-delay-1">Marlin Code At Work.</h2>
+  <p class="body-text reveal reveal-delay-2">In the vastness of the ocean, the marlin reigns as a creature of breathtaking majesty — the embodiment of speed, precision, and grace. It slices through currents like a living comet, dazzling in flashes of cobalt and silver. The marlin doesn't just swim, it soars. It is nature's reminder that beauty can be fierce, and that the pursuit of greatness is best done with style.</p>
+  <p class="body-text reveal reveal-delay-3">Marlin is an AI-enabled refactoring and delivery environment that understands your technology estate and aligns it directly with strategic ambition. By interpreting code, architecture, data flows and visual artefacts, Marlin creates a shared, living view of how strategic intent translates into real systems and delivery outcomes.</p>
+  <p class="body-text reveal reveal-delay-3">Our proven approach enables a full code review in days, not months, minimising delays and risks across the delivery through confidently understanding the architecture, product features, and code standards. Working together, we engineer success, enabling applications for agentic development and embedding the agentic approach within development teams to unleash a powerful impact.</p>
+  <p class="work-callout reveal reveal-delay-4">This is tangible action with outcomes, not AI hype. In this age of rapid change, we cut through complexity with proven capability and agentic approaches to deliver with clarity, confidence, and transformative outcomes.</p>
+
+  <div class="timeframes">
+    <div class="tf-card reveal reveal-delay-1">
+      <p class="tf-tag">No Guesswork. Just Clarity.</p>
+      <p class="tf-number">12 Hours</p>
+      <p class="tf-desc">Full legacy codebase reviewed and architecture documented — so your team stops flying blind and starts moving forward.</p>
+    </div>
+    <div class="tf-card reveal reveal-delay-2">
+      <p class="tf-tag">6 Months Of Backlog. Gone.</p>
+      <p class="tf-number">&lt; 2 Weeks</p>
+      <p class="tf-desc">We cleared half a year of development debt in under two weeks. Momentum restored, team unblocked, delivery back on track.</p>
+    </div>
+    <div class="tf-card reveal reveal-delay-3">
+      <p class="tf-tag">30+ Years Of Legacy. Modernised.</p>
+      <p class="tf-number">1 Month</p>
+      <p class="tf-desc">Microservices capability stood up on Azure Kubernetes in a single month — laying the groundwork to untangle decades of legacy integrations, fast.</p>
+    </div>
+    <div class="tf-card reveal reveal-delay-4">
+      <p class="tf-tag">Big Programme. Zero Surprises.</p>
+      <p class="tf-number">18 Months</p>
+      <p class="tf-desc">Standing up new embedded payments and core capabilities is complex. We're 18 months in and tracking exactly to plan — because that's how it should be.</p>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <p class="section-tag reveal">// AI that doesn't just answer — it acts.</p>
+  <h2 class="reveal reveal-delay-1">The Agentic Process</h2>
+  <div class="process-grid">
+    <div class="process-item reveal reveal-delay-1">
+      <p class="process-num">01</p>
+      <p class="process-title">Build Rich Context</p>
+      <p class="process-desc">Transform scattered code, docs, diagrams, and artefacts into a dynamic, queryable architecture index. No more hunting for buried treasure. This context provides the guardrails for successful agentic development.</p>
+    </div>
+    <div class="process-item reveal reveal-delay-2">
+      <p class="process-num">02</p>
+      <p class="process-title">Smart Orchestration</p>
+      <p class="process-desc">Our rules-driven engine assembles the perfect context pack, picks the ideal model, and executes safely — pull requests only, thank you.</p>
+    </div>
+    <div class="process-item reveal reveal-delay-3">
+      <p class="process-num">03</p>
+      <p class="process-title">Precision Execution</p>
+      <p class="process-desc">Tasks routed to the specialists: Gemini for architecture insights, Claude for code mastery, GPT for crisp documentation — with expert tools on standby.</p>
+    </div>
+    <div class="process-item reveal reveal-delay-4">
+      <p class="process-num">04</p>
+      <p class="process-title">Iterate to Excellence</p>
+      <p class="process-desc">Branch, test, PR, review. Feedback loops refine everything until fidelity is exceptional — ready for seamless business-as-usual agentic development.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+    <div class="reveal">
+      <p class="cta-tag">// READY TO SEE IT IN ACTION?</p>
+      <h2 class="cta-title">Book a Demo →</h2>
+      <p class="cta-sub">No sales pitch. A 20-minute technical walkthrough of what Marlin can do inside your actual codebase.</p>
+      <button class="btn-primary">Book a Demo</button>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <span class="terminal-title">marlin — zsh</span>
+        </div>
+        <div class="terminal-body" id="terminal">
+          <span class="cursor" id="cursor"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">marlin_code</div>
+  <div class="footer-copy">© 2025 Marlin Code. All rights reserved.</div>
+  <span class="footer-li">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+    LinkedIn
+  </span>
+</footer>
+
+<script>
+  // CUSTOM CURSOR
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx + 'px';
+    dot.style.top = my + 'px';
+  });
+
+  (function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  })();
+
+  document.querySelectorAll('a, button, .tf-card, .process-item').forEach(el => {
+    el.addEventListener('mouseenter', () => { dot.classList.add('hover'); ring.classList.add('hover'); });
+    el.addEventListener('mouseleave', () => { dot.classList.remove('hover'); ring.classList.remove('hover'); });
+  });
+
+  // ACTIVE NAV LINKS
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 120) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+
+  // TYPEWRITER
+  const tagText = '// CONTEXT-AWARE CODE GENERATION';
+  const tagEl = document.getElementById('heroTagText');
+  const cursorEl2 = document.querySelector('.hero-cursor');
+  let ti = 0;
+  function typeTag() {
+    if (ti <= tagText.length) {
+      tagEl.textContent = tagText.slice(0, ti);
+      ti++;
+      setTimeout(typeTag, ti === 1 ? 400 : 45);
+    } else {
+      // fade cursor out after done, then reveal rest of hero
+      setTimeout(() => {
+        cursorEl2.style.transition = 'opacity 0.5s';
+        cursorEl2.style.opacity = '0';
+        ['heroH1','heroSub','heroActions'].forEach((id, i) => {
+          setTimeout(() => {
+            const el = document.getElementById(id);
+            el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+          }, i * 150);
+        });
+      }, 600);
+    }
+  }
+  setTimeout(typeTag, 300);
+
+  // SCROLL REVEAL
+  const reveals = document.querySelectorAll('.reveal');
+  reveals.forEach(r => r.classList.add('visible'));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  reveals.forEach(r => observer.observe(r));
+
+  // ANIMATED TERMINAL
+  const lines = [
+    { type: 'cmd', text: 'marlin connect ./your-project', gap: false },
+    { type: 'arrow', text: '→ Indexing 1,243 files...', gap: false },
+    { type: 'arrow', text: '→ Learning patterns...', gap: false },
+    { type: 'arrow', text: '→ Context ready.', gap: false },
+    { type: 'cmd', text: 'marlin suggest "refactor auth layer"', gap: true },
+    { type: 'arrow', text: '→ Reasoning against full context...', gap: false },
+    { type: 'arrow', text: '→ Validating against conventions...', gap: false },
+    { type: 'success', text: '✓ 3 files ready for review', gap: false },
+    { type: 'success', text: '✓ 0 pattern violations', gap: false },
+    { type: 'success', text: '✓ Merge-ready', gap: false },
+  ];
+
+  const termEl = document.getElementById('terminal');
+  const cursorEl = document.getElementById('cursor');
+  let idx = 0;
+
+  function addLine(line) {
+    const div = document.createElement('div');
+    div.className = 't-line' + (line.gap ? ' t-gap' : '');
+    if (line.type === 'cmd') {
+      div.innerHTML = `<span class="t-prompt">$ </span><span class="t-cmd">${line.text}</span>`;
+    } else if (line.type === 'arrow') {
+      div.innerHTML = `<span class="t-arrow">${line.text}</span>`;
+    } else {
+      div.innerHTML = `<span class="t-success">${line.text}</span>`;
+    }
+    termEl.insertBefore(div, cursorEl);
+    requestAnimationFrame(() => div.classList.add('show'));
+  }
+
+  function runTerminal() {
+    if (idx < lines.length) {
+      addLine(lines[idx]);
+      idx++;
+      setTimeout(runTerminal, idx === 1 ? 600 : idx <= 4 ? 500 : 400);
+    } else {
+      setTimeout(() => {
+        termEl.querySelectorAll('.t-line').forEach(l => l.remove());
+        idx = 0;
+        setTimeout(runTerminal, 600);
+      }, 3500);
+    }
+  }
+
+  const termObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { runTerminal(); termObs.disconnect(); } });
+  }, { threshold: 0.3 });
+  termObs.observe(termEl);
+</script>
+</body>
+</html>
